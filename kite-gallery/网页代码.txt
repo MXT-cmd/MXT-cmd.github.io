@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>风筝线上数字化藏馆 - 自我设计</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#8B5CF6',
+                        secondary: '#EC4899',
+                        accent: '#3B82F6',
+                        neutral: '#1F2937',
+                        light: '#F9FAFB'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .glass {
+                background: rgba(255, 255, 255, 0.25);
+                backdrop-filter: blur(4px);
+                -webkit-backdrop-filter: blur(4px);
+                border: 1px solid rgba(255, 255, 255, 0.18);
+            }
+            .kite-card-hover {
+                transition: all 0.3s ease;
+            }
+            .kite-card-hover:hover {
+                transform: translateY(-8px);
+                box-shadow: 0 12px 20px rgba(0, 0, 0, 0.1);
+            }
+            .animate-float {
+                animation: float 6s ease-in-out infinite;
+            }
+            @keyframes float {
+                0% { transform: translateY(0px); }
+                50% { transform: translateY(-20px); }
+                100% { transform: translateY(0px); }
+            }
+            .gallery-filter-active {
+                background-color: #8B5CF6;
+                color: white;
+                border-color: #8B5CF6;
+            }
+            .image-zoom-container {
+                overflow: hidden;
+                position: relative;
+            }
+            .image-zoom {
+                transition: transform 0.5s ease;
+            }
+            .image-zoom:hover {
+                transform: scale(1.05);
+            }
+            .pattern-item {
+                cursor: move;
+                transition: transform 0.2s;
+            }
+            .pattern-item:hover {
+                transform: scale(1.05);
+            }
+            .design-canvas {
+                background-image: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23e5e7eb' fill-opacity='1' fill-rule='evenodd'%3E%3Ccircle cx='3' cy='3' r='3'/%3E%3Ccircle cx='13' cy='13' r='3'/%3E%3C/g%3E%3C/svg%3E");
+            }
+            .dragging {
+                opacity: 0.7;
+                transform: scale(1.1);
+            }
+        }
+    </style>
+</head>
+<body class="bg-light text-neutral min-h-screen overflow-x-hidden">
+    <!-- 顶部导航栏 -->
+    <header class="fixed top-0 left-0 right-0 z-50 glass transition-all duration-300">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fa fa-paper-plane text-primary text-2xl"></i>
+                <h1 class="text-xl md:text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">风筝线上数字化藏馆</h1>
+            </div>
+            
+            <nav class="hidden md:flex items-center space-x-6">
+                <a href="#home" class="nav-link hover:text-primary transition-colors">首页</a>
+                <a href="#gallery" class="nav-link hover:text-primary transition-colors">数字化藏馆</a>
+                <a href="#design" class="nav-link hover:text-primary transition-colors font-medium text-primary">自我设计</a>
+                <a href="#fly" class="nav-link hover:text-primary transition-colors">虚拟放飞</a>
+                <a href="#culture" class="nav-link hover:text-primary transition-colors">文化知识</a>
+            </nav>
+            
+            <button class="md:hidden text-neutral text-xl" id="mobile-menu-button">
+                <i class="fa fa-bars"></i>
+            </button>
+        </div>
+        
+        <!-- 移动端菜单 -->
+        <div id="mobile-menu" class="hidden md:hidden glass px-4 py-2">
+            <div class="flex flex-col space-y-3 py-3">
+                <a href="#home" class="hover:text-primary transition-colors">首页</a>
+                <a href="#gallery" class="hover:text-primary transition-colors">数字化藏馆</a>
+                <a href="#design" class="hover:text-primary transition-colors font-medium text-primary">自我设计</a>
+                <a href="#fly" class="hover:text-primary transition-colors">虚拟放飞</a>
+                <a href="#culture" class="hover:text-primary transition-colors">文化知识</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="container mx-auto px-4 pt-24 pb-16">
+        <!-- 英雄区域（首页） -->
+        <section id="home" class="relative rounded-2xl overflow-hidden mb-16">
+            <div class="absolute inset-0 bg-gradient-to-r from-primary/80 to-secondary/80 z-10"></div>
+            <div class="absolute inset-0 bg-[url('https://picsum.photos/id/1015/1600/800')] bg-cover bg-center opacity-50"></div>
+            
+            <div class="relative z-20 flex flex-col md:flex-row items-center py-16 px-6">
+                <div class="md:w-1/2 text-white mb-8 md:mb-0">
+                    <h2 class="text-3xl md:text-5xl font-bold mb-4">探索千年风筝文化</h2>
+                    <p class="text-lg mb-6 opacity-90">在线浏览珍贵风筝藏品，感受传统工艺魅力，体验虚拟放飞乐趣</p>
+                    <div class="flex flex-wrap gap-4">
+                        <a href="#gallery" class="bg-white text-primary px-6 py-3 rounded-full font-medium hover:bg-opacity-90 transition-all shadow-lg">
+                            进入藏馆
+                        </a>
+                        <a href="#design" class="bg-transparent border-2 border-white text-white px-6 py-3 rounded-full font-medium hover:bg-white/10 transition-all">
+                            开始设计
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 首页英雄区域的南通六角板鹞风筝图片 -->
+                <div class="md:w-1/2 flex justify-center">
+                    <div class="relative w-64 h-64 animate-float">
+                        <img src="https://ts1.tc.mm.bing.net/th/id/R-C.b6d93f4044886e1739040ddffb741521?rik=2CyJ6qKFZExzXg&riu=http%3a%2f%2f5b0988e595225.cdn.sohucs.com%2fimages%2f20190525%2f2c3a4f24ae924c77adc8785c517d9fb9.jpeg&ehk=jUh1Mu2r8QJFM7htEEJcSVIEkGAY5sHleXSOo502XR0%3d&risl=&pid=ImgRaw&r=0" alt="南通六角板鹞风筝" class="rounded-full shadow-2xl">
+                        <div class="absolute -top-4 -right-4 bg-accent text-white p-3 rounded-full shadow-lg">
+                            <i class="fa fa-rocket"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 数字化藏馆区域 -->
+        <section id="gallery" class="mb-20">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4">风筝数字化藏馆</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">收录全国各流派珍贵风筝藏品，涵盖传统工艺与现代创新作品</p>
+            </div>
+            
+            <!-- 藏馆统计数据 -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+                <div class="bg-white rounded-xl p-5 shadow-md text-center">
+                    <div class="text-primary text-3xl mb-2"><i class="fa fa-collection"></i></div>
+                    <h3 class="text-2xl font-bold">236</h3>
+                    <p class="text-gray-600">件藏品</p>
+                </div>
+                <div class="bg-white rounded-xl p-5 shadow-md text-center">
+                    <div class="text-secondary text-3xl mb-2"><i class="fa fa-sitemap"></i></div>
+                    <h3 class="text-2xl font-bold">18</h3>
+                    <p class="text-gray-600">大流派</p>
+                </div>
+                <div class="bg-white rounded-xl p-5 shadow-md text-center">
+                    <div class="text-accent text-3xl mb-2"><i class="fa fa-map-marker"></i></div>
+                    <h3 class="text-2xl font-bold">32</h3>
+                    <p class="text-gray-600">地方特色</p>
+                </div>
+                <div class="bg-white rounded-xl p-5 shadow-md text-center">
+                    <div class="text-green-500 text-3xl mb-2"><i class="fa fa-certificate"></i></div>
+                    <h3 class="text-2xl font-bold">45</h3>
+                    <p class="text-gray-600">非遗珍品</p>
+                </div>
+            </div>
+            
+            <!-- 藏馆筛选栏 -->
+            <div class="flex flex-wrap justify-center gap-3 mb-10">
+                <button class="gallery-filter px-5 py-2 border-2 border-primary rounded-full gallery-filter-active" data-category="all">
+                    全部藏品
+                </button>
+                <button class="gallery-filter px-5 py-2 border-2 border-gray-300 hover:border-primary rounded-full" data-category="traditional">
+                    传统流派
+                </button>
+                <button class="gallery-filter px-5 py-2 border-2 border-gray-300 hover:border-primary rounded-full" data-category="modern">
+                    现代创新
+                </button>
+                <button class="gallery-filter px-5 py-2 border-2 border-gray-300 hover:border-primary rounded-full" data-category="intangible">
+                    非遗珍品
+                </button>
+                <button class="gallery-filter px-5 py-2 border-2 border-gray-300 hover:border-primary rounded-full" data-category="regional">
+                    地方特色
+                </button>
+            </div>
+            
+            <!-- 藏品搜索框 -->
+            <div class="max-w-2xl mx-auto mb-10">
+                <div class="relative">
+                    <input type="text" id="kite-search" placeholder="搜索藏品名称、流派或产地..." 
+                        class="w-full px-5 py-3 pl-12 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-primary">
+                    <i class="fa fa-search absolute left-5 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                </div>
+            </div>
+            
+            <!-- 藏品展示网格 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="gallery-grid">
+                <!-- 藏品1：北京沙燕 -->
+                <div class="kite-card bg-white rounded-xl overflow-hidden shadow-lg kite-card-hover" 
+                    data-category="traditional intangible" 
+                    data-info='{"name":"北京沙燕风筝（肥燕）","category":"传统流派 · 非遗珍品","origin":"北京","year":"清代晚期","material":"竹篾、宣纸、矿物颜料","intro":"北京沙燕风筝代表作品，造型饱满，寓意吉祥，翅膀绘有\"福寿康宁\"纹样，是清代宫廷风筝的民间传承版，现藏于中国风筝博物馆。","image":"https://ts3.tc.mm.bing.net/th/id/OIP-C.0sE7OsB0gMKjpul4QkpF1AHaG3?rs=1&pid=ImgDetMain&o=7&rm=3"}'>
+                    <div class="relative h-56 overflow-hidden image-zoom-container">
+                        <img src="https://ts3.tc.mm.bing.net/th/id/OIP-C.0sE7OsB0gMKjpul4QkpF1AHaG3?rs=1&pid=ImgDetMain&o=7&rm=3" alt="北京沙燕风筝" class="w-full h-full object-cover image-zoom">
+                        <div class="absolute top-3 right-3 bg-primary/90 text-white text-xs px-2 py-1 rounded">非遗珍品</div>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg mb-1">北京沙燕风筝（肥燕）</h3>
+                        <p class="text-gray-500 text-sm mb-3">北京 · 清代晚期</p>
+                        <button class="text-primary text-sm font-medium flex items-center view-details">查看详情 <i class="fa fa-angle-right ml-1"></i></button>
+                    </div>
+                </div>
+                
+                <!-- 藏品2：潍坊蜈蚣 -->
+                <div class="kite-card bg-white rounded-xl overflow-hidden shadow-lg kite-card-hover" 
+                    data-category="traditional regional intangible" 
+                    data-info='{"name":"潍坊百足蜈蚣风筝","category":"传统流派 · 地方特色 · 非遗珍品","origin":"山东潍坊","year":"民国初年","material":"竹篾、丝绸、矿物颜料","intro":"长36米，共100节，是潍坊蜈蚣风筝的代表作。龙头雕刻精细，每节绘有不同吉祥图案，放飞时如同蜈蚣在天空游动，气势恢宏。","image":"https://ts3.tc.mm.bing.net/th/id/OIP-C.mG0cxznGU58J0xJx156rmQAAAA?rs=1&pid=ImgDetMain&o=7&rm=3"}'>
+                    <div class="relative h-56 overflow-hidden image-zoom-container">
+                        <img src="https://ts3.tc.mm.bing.net/th/id/OIP-C.mG0cxznGU58J0xJx156rmQAAAA?rs=1&pid=ImgDetMain&o=7&rm=3" alt="潍坊百足蜈蚣风筝" class="w-full h-full object-cover image-zoom">
+                        <div class="absolute top-3 right-3 bg-primary/90 text-white text-xs px-2 py-1 rounded">非遗珍品</div>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg mb-1">潍坊百足蜈蚣风筝</h3>
+                        <p class="text-gray-500 text-sm mb-3">山东潍坊 · 民国初年</p>
+                        <button class="text-primary text-sm font-medium flex items-center view-details">查看详情 <i class="fa fa-angle-right ml-1"></i></button>
+                    </div>
+                </div>
+                
+                <!-- 藏品3：天津金鱼 -->
+                <div class="kite-card bg-white rounded-xl overflow-hidden shadow-lg kite-card-hover" 
+                    data-category="traditional regional" 
+                    data-info='{"name":"天津软翅金鱼风筝","category":"传统流派 · 地方特色","origin":"天津","year":"1950年代","material":"竹篾、宣纸、植物染料","intro":"天津软翅风筝代表作，鱼身灵活，尾部可随风摆动，栩栩如生。采用传统\"退晕\"染色技法，色彩过渡自然。","image":"https://tse3-mm.cn.bing.net/th/id/OIP-C.EEocE-56GSMtOJhT5jY1IwHaIR?w=173&h=194&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3"}'>
+                    <div class="relative h-56 overflow-hidden image-zoom-container">
+                        <img src="https://tse3-mm.cn.bing.net/th/id/OIP-C.EEocE-56GSMtOJhT5jY1IwHaIR?w=173&h=194&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3" alt="天津软翅金鱼风筝" class="w-full h-full object-cover image-zoom">
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg mb-1">天津软翅金鱼风筝</h3>
+                        <p class="text-gray-500 text-sm mb-3">天津 · 1950年代</p>
+                        <button class="text-primary text-sm font-medium flex items-center view-details">查看详情 <i class="fa fa-angle-right ml-1"></i></button>
+                    </div>
+                </div>
+                
+                <!-- 藏品4：南通六角板鹞风筝 -->
+                <div class="kite-card bg-white rounded-xl overflow-hidden shadow-lg kite-card-hover" 
+                    data-category="traditional regional intangible" 
+                    data-info='{"name":"南通六角板鹞风筝","category":"传统流派 · 地方特色 · 非遗珍品","origin":"江苏南通","year":"1930年代","material":"竹篾、桃花纸、蚕丝线","intro":"南通板鹞风筝以其独特的哨口装置闻名，放飞时能发出悦耳声响。此件为六角形，装有16个大小不一的哨口，最大直径达1.2米，是南通板鹞中的精品。","image":"https://ts1.tc.mm.bing.net/th/id/R-C.b6d93f4044886e1739040ddffb741521?rik=2CyJ6qKFZExzXg&riu=http%3a%2f%2f5b0988e595225.cdn.sohucs.com%2fimages%2f20190525%2f2c3a4f24ae924c77adc8785c517d9fb9.jpeg&ehk=jUh1Mu2r8QJFM7htEEJcSVIEkGAY5sHleXSOo502XR0%3d&risl=&pid=ImgRaw&r=0"}'>
+                    <div class="relative h-56 overflow-hidden image-zoom-container">
+                        <img src="https://ts1.tc.mm.bing.net/th/id/R-C.b6d93f4044886e1739040ddffb741521?rik=2CyJ6qKFZExzXg&riu=http%3a%2f%2f5b0988e595225.cdn.sohucs.com%2fimages%2f20190525%2f2c3a4f24ae924c77adc8785c517d9fb9.jpeg&ehk=jUh1Mu2r8QJFM7htEEJcSVIEkGAY5sHleXSOo502XR0%3d&risl=&pid=ImgRaw&r=0" alt="南通六角板鹞风筝" class="w-full h-full object-cover image-zoom">
+                        <div class="absolute top-3 right-3 bg-primary/90 text-white text-xs px-2 py-1 rounded">
+                            非遗珍品
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg mb-1">南通六角板鹞风筝</h3>
+                        <p class="text-gray-500 text-sm mb-3">江苏南通 · 1930年代</p>
+                        <button class="text-primary text-sm font-medium flex items-center view-details">
+                            查看详情 <i class="fa fa-angle-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 藏品5：LED风筝 -->
+                <div class="kite-card bg-white rounded-xl overflow-hidden shadow-lg kite-card-hover" 
+                    data-category="modern" 
+                    data-info='{"name":"LED光影风筝","category":"现代创新","origin":"广东深圳","year":"2020年","material":"碳纤维、尼龙布、LED灯组、锂电池","intro":"融合现代科技的创新风筝，内置可编程LED灯组，可在空中呈现各种动态图案和文字。","image":"https://tse3-mm.cn.bing.net/th/id/OIP-C.b1i8Y8x8XY7hkZvKrcMaigHaHa?w=187&h=187&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3"}'>
+                    <div class="relative h-56 overflow-hidden image-zoom-container">
+                        <img src="https://tse3-mm.cn.bing.net/th/id/OIP-C.b1i8Y8x8XY7hkZvKrcMaigHaHa?w=187&h=187&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3" alt="LED光影风筝" class="w-full h-full object-cover image-zoom">
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg mb-1">LED光影风筝</h3>
+                        <p class="text-gray-500 text-sm mb-3">广东深圳 · 2020年</p>
+                        <button class="text-primary text-sm font-medium flex items-center view-details">查看详情 <i class="fa fa-angle-right ml-1"></i></button>
+                    </div>
+                </div>
+                
+                <!-- 藏品6：四川鹰风筝 -->
+                <div class="kite-card bg-white rounded-xl overflow-hidden shadow-lg kite-card-hover" 
+                    data-category="traditional regional" 
+                    data-info='{"name":"四川盘鹰风筝","category":"传统流派 · 地方特色","origin":"四川成都","year":"1960年代","material":"竹篾、皮纸、桐油、矿物颜料","intro":"四川特色风筝，模仿鹰的形态，采用特殊的\"盘飞\"技法，可在空中做出盘旋、俯冲等动作。","image":"https://ts1.tc.mm.bing.net/th/id/R-C.fe44869eea83f96a54f05ffedcc5adf1?rik=l746%2bcGu7r3Ypw&riu=http%3a%2f%2fimg.alicdn.com%2fi5%2fO1CN015VDrXO1aoFmTNOVs8_!!0-item_pic.jpg&ehk=%2bpuukNJbh57FVnlZVWISEsFW0p%2b00lPgteq7S2sl1wE%3d&risl=&pid=ImgRaw&r=0"}'>
+                    <div class="relative h-56 overflow-hidden image-zoom-container">
+                        <img src="https://ts1.tc.mm.bing.net/th/id/R-C.fe44869eea83f96a54f05ffedcc5adf1?rik=l746%2bcGu7r3Ypw&riu=http%3a%2f%2fimg.alicdn.com%2fi5%2fO1CN015VDrXO1aoFmTNOVs8_!!0-item_pic.jpg&ehk=%2bpuukNJbh57FVnlZVWISEsFW0p%2b00lPgteq7S2sl1wE%3d&risl=&pid=ImgRaw&r=0" alt="四川盘鹰风筝" class="w-full h-full object-cover image-zoom">
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg mb-1">四川盘鹰风筝</h3>
+                        <p class="text-gray-500 text-sm mb-3">四川成都 · 1960年代</p>
+                        <button class="text-primary text-sm font-medium flex items-center view-details">查看详情 <i class="fa fa-angle-right ml-1"></i></button>
+                    </div>
+                </div>
+                
+                <!-- 藏品7：阳江灵芝风筝 -->
+                <div class="kite-card bg-white rounded-xl overflow-hidden shadow-lg kite-card-hover" 
+                    data-category="traditional regional" 
+                    data-info='{"name":"阳江灵芝风筝","category":"传统流派 · 地方特色","origin":"广东阳江","year":"1970年代","material":"竹篾、纱纸、桐油、矿物颜料","intro":"广东阳江特色风筝，因形似灵芝而得名，象征吉祥长寿。采用当地特有的\"飞天燕\"竹篾扎制工艺。","image":"https://ts1.tc.mm.bing.net/th/id/OIP-C.jgb_NMwPv_9B0sH8TsX0lAHaKW?rs=1&pid=ImgDetMain&o=7&rm=3"}'>
+                    <div class="relative h-56 overflow-hidden image-zoom-container">
+                        <img src="https://ts1.tc.mm.bing.net/th/id/OIP-C.jgb_NMwPv_9B0sH8TsX0lAHaKW?rs=1&pid=ImgDetMain&o=7&rm=3" alt="阳江灵芝风筝" class="w-full h-full object-cover image-zoom">
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg mb-1">阳江灵芝风筝</h3>
+                        <p class="text-gray-500 text-sm mb-3">广东阳江 · 1970年代</p>
+                        <button class="text-primary text-sm font-medium flex items-center view-details">查看详情 <i class="fa fa-angle-right ml-1"></i></button>
+                    </div>
+                </div>
+                
+                <!-- 藏品8：动态仿生风筝 -->
+                <div class="kite-card bg-white rounded-xl overflow-hidden shadow-lg kite-card-hover" 
+                    data-category="modern" 
+                    data-info='{"name":"动态仿生蝴蝶风筝","category":"现代创新","origin":"上海","year":"2022年","material":"碳纤维、聚酯薄膜、记忆合金、微型电机","intro":"结合现代材料科学与仿生学的创新作品，翅膀可通过记忆合金实现拍打动作。","image":"https://ts4.tc.mm.bing.net/th/id/OIP-C.HmtQYLpuxrBoWh73XF6dFQHaEz?rs=1&pid=ImgDetMain&o=7&rm=3"}'>
+                    <div class="relative h-56 overflow-hidden image-zoom-container">
+                        <img src="https://ts4.tc.mm.bing.net/th/id/OIP-C.HmtQYLpuxrBoWh73XF6dFQHaEz?rs=1&pid=ImgDetMain&o=7&rm=3" alt="动态仿生蝴蝶风筝" class="w-full h-full object-cover image-zoom">
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg mb-1">动态仿生蝴蝶风筝</h3>
+                        <p class="text-gray-500 text-sm mb-3">上海 · 2022年</p>
+                        <button class="text-primary text-sm font-medium flex items-center view-details">查看详情 <i class="fa fa-angle-right ml-1"></i></button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 加载更多按钮 -->
+            <div class="text-center mt-10">
+                <button id="load-more" class="px-8 py-3 border-2 border-primary text-primary rounded-full font-medium hover:bg-primary hover:text-white transition-all">
+                    加载更多藏品 <i class="fa fa-refresh ml-2"></i>
+                </button>
+            </div>
+        </section>
+        
+        <!-- 自我设计区域 -->
+        <section id="design" class="mb-20">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4">风筝自我设计</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">选择喜欢的风筝模板和传统纹样，设计专属于你的风筝作品</p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+                <!-- 左侧工具栏 -->
+                <div class="lg:col-span-1 space-y-8">
+                    <!-- 模板选择 -->
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="text-xl font-bold mb-4">风筝模板</h3>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="template-item border-2 border-gray-200 rounded-lg overflow-hidden cursor-pointer hover:border-primary transition-colors" data-template="swallow">
+                                <img src="https://ts3.tc.mm.bing.net/th/id/OIP-C.0sE7OsB0gMKjpul4QkpF1AHaG3?rs=1&pid=ImgDetMain&o=7&rm=3" alt="沙燕风筝" class="w-full h-24 object-cover">
+                                <p class="text-center text-xs py-1">沙燕风筝</p>
+                            </div>
+                            <div class="template-item border-2 border-gray-200 rounded-lg overflow-hidden cursor-pointer hover:border-primary transition-colors" data-template="centipede">
+                                <img src="https://ts3.tc.mm.bing.net/th/id/OIP-C.mG0cxznGU58J0xJx156rmQAAAA?rs=1&pid=ImgDetMain&o=7&rm=3" alt="蜈蚣风筝" class="w-full h-24 object-cover">
+                                <p class="text-center text-xs py-1">蜈蚣风筝</p>
+                            </div>
+                            <div class="template-item border-2 border-gray-200 rounded-lg overflow-hidden cursor-pointer hover:border-primary transition-colors" data-template="goldfish">
+                                <img src="https://tse3-mm.cn.bing.net/th/id/OIP-C.EEocE-56GSMtOJhT5jY1IwHaIR?w=173&h=194&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3" alt="金鱼风筝" class="w-full h-24 object-cover">
+                                <p class="text-center text-xs py-1">金鱼风筝</p>
+                            </div>
+                            <div class="template-item border-2 border-gray-200 rounded-lg overflow-hidden cursor-pointer hover:border-primary transition-colors" data-template="nantong">
+                                <img src="https://ts1.tc.mm.bing.net/th/id/R-C.b6d93f4044886e1739040ddffb741521?rik=2CyJ6qKFZExzXg&riu=http%3a%2f%2f5b0988e595225.cdn.sohucs.com%2fimages%2f20190525%2f2c3a4f24ae924c77adc8785c517d9fb9.jpeg&ehk=jUh1Mu2r8QJFM7htEEJcSVIEkGAY5sHleXSOo502XR0%3d&risl=&pid=ImgRaw&r=0" alt="板鹞风筝" class="w-full h-24 object-cover">
+                                <p class="text-center text-xs py-1">板鹞风筝</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 纹样选择（已替换为指定链接） -->
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="text-xl font-bold mb-4">传统纹样</h3>
+                        <div class="grid grid-cols-3 gap-3">
+                            <!-- 祥云纹样 -->
+                            <div class="pattern-item border border-gray-200 rounded-lg p-1 cursor-move" draggable="true" data-pattern="1">
+                                <img src="https://img.51miz.com/Element/00/83/84/74/19889222_E838474_fd8c2148.png" alt="祥云纹样" class="w-full h-16 object-cover rounded">
+                                <p class="text-center text-xs py-1">祥云</p>
+                            </div>
+                            <!-- 花卉纹样 -->
+                            <div class="pattern-item border border-gray-200 rounded-lg p-1 cursor-move" draggable="true" data-pattern="2">
+                                <img src="https://preview.qiantucdn.com/auto_machine/20240726/9fcefc97-10e5-45f7-99e1-492f27669da0.png!w1024_new_small_1" alt="花卉纹样" class="w-full h-16 object-cover rounded">
+                                <p class="text-center text-xs py-1">花卉</p>
+                            </div>
+                            <!-- 龙凤纹样 -->
+                            <div class="pattern-item border border-gray-200 rounded-lg p-1 cursor-move" draggable="true" data-pattern="3">
+                                <img src="https://bpic.588ku.com/element_origin_min_pic/23/04/24/5c268e040f9bc2e8a88e476fe807c762.jpg" alt="龙凤纹样" class="w-full h-16 object-cover rounded">
+                                <p class="text-center text-xs py-1">龙凤</p>
+                            </div>
+                            <!-- 几何纹样 -->
+                            <div class="pattern-item border border-gray-200 rounded-lg p-1 cursor-move" draggable="true" data-pattern="4">
+                                <img src="https://pic.nximg.cn/file/20230319/11939509_162902402125_2.jpg" alt="几何纹样" class="w-full h-16 object-cover rounded">
+                                <p class="text-center text-xs py-1">几何</p>
+                            </div>
+                            <!-- 花鸟纹样 -->
+                            <div class="pattern-item border border-gray-200 rounded-lg p-1 cursor-move" draggable="true" data-pattern="5">
+                                <img src="https://pic.pngsucai.com/00/77/27/841091390d4fe5cd.webp" alt="花鸟纹样" class="w-full h-16 object-cover rounded">
+                                <p class="text-center text-xs py-1">花鸟</p>
+                            </div>
+                            <!-- 如意纹样 -->
+                            <div class="pattern-item border border-gray-200 rounded-lg p-1 cursor-move" draggable="true" data-pattern="6">
+                                <img src="https://preview.qiantucdn.com/58pic/70/93/25/68a58PICdjXKZVhATE4cs_PIC2018.png!w1024_new_0_1" alt="如意纹样" class="w-full h-16 object-cover rounded">
+                                <p class="text-center text-xs py-1">如意</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 操作按钮 -->
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="text-xl font-bold mb-4">设计操作</h3>
+                        <div class="space-y-3">
+                            <button id="clear-design" class="w-full py-3 bg-red-500 text-white hover:bg-red-600 rounded-lg transition-colors font-medium flex items-center justify-center">
+                                <i class="fa fa-trash mr-2"></i> 清空设计
+                            </button>
+                            <button id="undo-design" class="w-full py-3 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors font-medium flex items-center justify-center">
+                                <i class="fa fa-undo mr-2"></i> 撤销
+                            </button>
+                            <button id="download-design" class="w-full py-3 bg-primary text-white hover:bg-primary/90 rounded-lg transition-colors font-medium flex items-center justify-center">
+                                <i class="fa fa-download mr-2"></i> 下载设计
+                            </button>
+                            <button id="print-design" class="w-full py-3 bg-accent text-white hover:bg-accent/90 rounded-lg transition-colors font-medium flex items-center justify-center">
+                                <i class="fa fa-print mr-2"></i> 打印设计
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 中间设计区域 -->
+                <div class="lg:col-span-3 bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="p-6 border-b">
+                        <h3 class="text-xl font-bold">设计区域</h3>
+                        <p class="text-sm text-gray-500">将右侧纹样拖放到风筝上，可点击拖动调整位置和大小</p>
+                    </div>
+                    <div class="relative w-full h-[600px] design-canvas" id="design-canvas">
+                        <!-- 设计预览区 -->
+                        <div id="design-placeholder" class="absolute inset-0 flex flex-col items-center justify-center">
+                            <i class="fa fa-paint-brush text-6xl text-primary/30 mb-4"></i>
+                            <p class="text-gray-500 text-center px-4">从左侧选择风筝模板，然后拖放纹样进行设计</p>
+                        </div>
+                        
+                        <!-- 风筝模板容器 -->
+                        <div id="kite-template-container" class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-3/4 max-w-md">
+                            <!-- 风筝模板将在这里显示 -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 右侧属性面板 -->
+                <div class="lg:col-span-1 bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-xl font-bold mb-4">属性设置</h3>
+                    
+                    <!-- 选中元素信息 -->
+                    <div id="no-selection" class="py-6 text-center text-gray-500">
+                        <i class="fa fa-hand-pointer-o text-2xl mb-2"></i>
+                        <p>选择一个纹样进行编辑</p>
+                    </div>
+                    
+                    <div id="pattern-properties" class="hidden space-y-6">
+                        <!-- 位置调整 -->
+                        <div>
+                            <h4 class="font-medium mb-2">位置调整</h4>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="text-xs text-gray-500 block mb-1">X 坐标</label>
+                                    <input type="number" id="pattern-x" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-500 block mb-1">Y 坐标</label>
+                                    <input type="number" id="pattern-y" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 大小调整 -->
+                        <div>
+                            <h4 class="font-medium mb-2">大小调整</h4>
+                            <div>
+                                <label class="text-xs text-gray-500 block mb-1">缩放比例 (%)</label>
+                                <input type="range" id="pattern-scale" min="10" max="200" value="100" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary">
+                                <div class="flex justify-between text-xs text-gray-500 mt-1">
+                                    <span>10%</span>
+                                    <span id="scale-value">100%</span>
+                                    <span>200%</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 旋转调整 -->
+                        <div>
+                            <h4 class="font-medium mb-2">旋转角度</h4>
+                            <div>
+                                <label class="text-xs text-gray-500 block mb-1">角度 (°)</label>
+                                <input type="range" id="pattern-rotate" min="0" max="360" value="0" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary">
+                                <div class="flex justify-between text-xs text-gray-500 mt-1">
+                                    <span>0°</span>
+                                    <span id="rotate-value">0°</span>
+                                    <span>360°</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 不透明度 -->
+                        <div>
+                            <h4 class="font-medium mb-2">不透明度</h4>
+                            <div>
+                                <label class="text-xs text-gray-500 block mb-1">透明度 (%)</label>
+                                <input type="range" id="pattern-opacity" min="10" max="100" value="100" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary">
+                                <div class="flex justify-between text-xs text-gray-500 mt-1">
+                                    <span>10%</span>
+                                    <span id="opacity-value">100%</span>
+                                    <span>100%</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 删除按钮 -->
+                        <button id="delete-pattern" class="w-full py-2 bg-red-100 text-red-600 hover:bg-red-200 rounded-lg transition-colors text-sm font-medium">
+                            <i class="fa fa-trash mr-1"></i> 删除此纹样
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 虚拟放飞区 -->
+        <section id="fly" class="mb-20">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4">虚拟放飞体验</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">选择藏馆中的风筝，在蓝天白云中体验放飞乐趣</p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                <!-- 场景和控制 -->
+                <div class="lg:col-span-1 bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-xl font-bold mb-6">放飞控制</h3>
+                    
+                    <!-- 选择风筝 -->
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-medium mb-2">选择风筝</label>
+                        <select id="fly-kite-selector" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary">
+                            <option value="swallow">北京沙燕风筝</option>
+                            <option value="goldfish">天津软翅金鱼风筝</option>
+                            <option value="nantong">南通六角板鹞风筝</option>
+                            <option value="led">LED光影风筝</option>
+                        </select>
+                    </div>
+                    
+                    <!-- 风力控制 -->
+                    <div class="mb-6">
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="text-gray-700 font-medium">风力大小</label>
+                            <span id="wind-value" class="text-primary font-medium">5 m/s</span>
+                        </div>
+                        <input type="range" id="wind-control" min="1" max="10" value="5" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary">
+                    </div>
+                    
+                    <!-- 操作按钮 -->
+                    <div class="flex flex-col gap-3">
+                        <button id="start-fly" class="w-full py-3 bg-green-500 text-white hover:bg-green-600 rounded-lg transition-colors font-medium">
+                            <i class="fa fa-play mr-2"></i>开始放飞
+                        </button>
+                        <button id="stop-fly" class="w-full py-3 bg-red-500 text-white hover:bg-red-600 rounded-lg transition-colors font-medium" disabled>
+                            <i class="fa fa-stop mr-2"></i>停止
+                        </button>
+                        <button id="reset-fly" class="w-full py-3 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors font-medium">
+                            <i class="fa fa-refresh mr-2"></i>重置
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 放飞场景 -->
+                <div class="lg:col-span-3 bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-xl font-bold mb-6">放飞场景 - 蓝天白云</h3>
+                    <div class="relative w-full h-[500px] rounded-lg overflow-hidden border border-gray-200" id="fly-container">
+                        <!-- 放飞区域 -->
+                        <div id="fly-placeholder" class="w-full h-full flex items-center justify-center flex-col">
+                            <i class="fa fa-paper-plane text-6xl text-primary/30 mb-4"></i>
+                            <p class="text-gray-500">选择风筝，点击"开始放飞"体验</p>
+                        </div>
+                        
+                        <!-- 交互提示 -->
+                        <div class="absolute bottom-4 left-4 bg-black/50 text-white px-4 py-2 rounded-lg text-sm z-10">
+                            <p><i class="fa fa-mouse-pointer mr-1"></i> 点击并拖动控制风筝飞行</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 文化知识区 -->
+        <section id="culture" class="mb-20">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4">风筝文化知识</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">了解风筝的历史渊源和文化内涵</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- 历史渊源 -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="h-64 relative">
+                        <img src="https://picsum.photos/id/1050/800/400" alt="风筝历史" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end">
+                            <h3 class="text-2xl font-bold text-white p-6">历史渊源</h3>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <p class="mb-4">风筝在中国已有2000多年的历史，最早可追溯至春秋战国时期，当时称为"木鸢"，由墨子发明。</p>
+                        <p class="mb-4">到了汉代，蔡伦改进造纸术后，出现了纸做的风筝，称为"纸鸢"。唐代时，风筝开始用于军事目的，传递消息。</p>
+                        <p>明清时期，风筝发展成为一种民间艺术，各种造型和技艺不断涌现，形成了北京、天津、潍坊等著名的风筝流派。</p>
+                    </div>
+                </div>
+                
+                <!-- 民俗文化 -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="h-64 relative">
+                        <img src="https://picsum.photos/id/1059/800/400" alt="风筝民俗" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end">
+                            <h3 class="text-2xl font-bold text-white p=6">民俗文化</h3>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <p class="mb-4">放风筝在中国传统文化中不仅是一种娱乐活动，还蕴含着丰富的民俗内涵。古人认为放风筝可以放掉晦气，带来好运。</p>
+                        <p class="mb-4">清明节放风筝是传统习俗，人们会将风筝放飞后剪断风筝线，寓意带走疾病和灾祸。不同地区的风筝有不同的象征意义，如沙燕象征吉祥，金鱼象征富裕。</p>
+                        <p>如今，潍坊国际风筝节等活动已成为传承和弘扬风筝文化的重要平台。</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 流派介绍 -->
+            <div class="mt-10 bg-white rounded-xl shadow-lg p-6">
+                <h3 class="text-2xl font-bold mb-6 text-center">主要风筝流派</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="border border-gray-100 rounded-lg p-4 hover:shadow-md transition-shadow">
+                        <div class="text-primary text-3xl mb-3"><i class="fa fa-paper-plane"></i></div>
+                        <h4 class="font-bold text-lg mb-2">北京风筝</h4>
+                        <p class="text-gray-600 text-sm">以沙燕风筝为代表，造型优美，色彩艳丽，注重吉祥寓意，有"肥燕""瘦燕""雏燕"等品种。</p>
+                    </div>
+                    <div class="border border-gray-100 rounded-lg p-4 hover:shadow-md transition-shadow">
+                        <div class="text-primary text-3xl mb-3"><i class="fa fa-paper-plane"></i></div>
+                        <h4 class="font-bold text-lg mb-2">潍坊风筝</h4>
+                        <p class="text-gray-600 text-sm">以蜈蚣风筝最具特色，结构精巧，放飞性能好，造型多样，被誉为"世界风筝之都"。</p>
+                    </div>
+                    <div class="border border-gray-100 rounded-lg p-4 hover:shadow-md transition-shadow">
+                        <div class="text-primary text-3xl mb-3"><i class="fa fa-paper-plane"></i></div>
+                        <h4 class="font-bold text-lg mb-2">天津风筝</h4>
+                        <p class="text-gray-600 text-sm">以软翅风筝见长，造型生动，翅膀能灵活摆动，代表作有金鱼、蝴蝶等。</p>
+                    </div>
+                    <div class="border border-gray-100 rounded-lg p-4 hover:shadow-md transition-shadow">
+                        <div class="text-primary text-3xl mb-3"><i class="fa fa-paper-plane"></i></div>
+                        <h4 class="font-bold text-lg mb-2">南通风筝</h4>
+                        <p class="text-gray-600 text-sm">以板鹞风筝为特色，装有哨口，放飞时能发出悦耳声响，融观赏与音乐于一体。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <!-- 页脚 -->
+    <footer class="bg-neutral text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <i class="fa fa-paper-plane text-primary text-2xl"></i>
+                        <h3 class="text-xl font-bold">风筝线上数字化藏馆</h3>
+                    </div>
+                    <p class="text-gray-400 mb-4">传承千年风筝文化，数字化保护与展示珍贵藏品</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fa fa-weixin text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fa fa-weibo text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fa fa-youtube-play text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-bold mb-4">快速链接</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#home" class="text-gray-400 hover:text-white transition-colors">首页</a></li>
+                        <li><a href="#gallery" class="text-gray-400 hover:text-white transition-colors">数字化藏馆</a></li>
+                        <li><a href="#design" class="text-gray-400 hover:text-white transition-colors">自我设计</a></li>
+                        <li><a href="#fly" class="text-gray-400 hover:text-white transition-colors">虚拟放飞</a></li>
+                        <li><a href="#culture" class="text-gray-400 hover:text-white transition-colors">文化知识</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-bold mb-4">联系我们</h4>
+                    <ul class="space-y-2">
+                        <li class="flex items-center text-gray-400">
+                            <i class="fa fa-envelope-o mr-2"></i> contact@kite-gallery.com
+                        </li>
+                        <li class="flex items-center text-gray-400">
+                            <i class="fa fa-phone mr-2"></i> +86 123 4567 8910
+                        </li>
+                        <li class="flex items-center text-gray-400">
+                            <i class="fa fa-map-marker mr-2"></i> 中国风筝博物馆
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-500">
+                <p>&copy; 2023 风筝线上数字化藏馆 - 传承文化，放飞梦想</p>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- 藏品详情模态框 -->
+    <div id="kite-modal" class="fixed inset-0 bg-black/70 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="relative">
+                <div class="h-80 md:h-96 bg-gray-100">
+                    <img id="modal-image" src="" alt="风筝图片" class="w-full h-full object-contain">
+                </div>
+                <button id="close-modal" class="absolute top-4 right-4 bg-black/50 text-white p-2 rounded-full hover:bg-black/70 transition-colors">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <div class="flex flex-wrap justify-between items-start gap-4 mb-6">
+                    <div>
+                        <h3 id="modal-title" class="text-2xl font-bold"></h3>
+                        <p id="modal-category" class="text-sm text-gray-500 mt-1"></p>
+                    </div>
+                    <button id="fly-this-kite" class="bg-accent text-white px-4 py-2 rounded-lg hover:bg-accent/90 transition-colors flex items-center">
+                        <i class="fa fa-paper-plane mr-2"></i> 放飞此风筝
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <p class="text-sm text-gray-500">产地</p>
+                        <p id="modal-origin" class="font-medium"></p>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <p class="text-sm text-gray-500">年代</p>
+                        <p id="modal-year" class="font-medium"></p>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <p class="text-sm text-gray-500">材质</p>
+                        <p id="modal-material" class="font-medium"></p>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-bold mb-3">藏品介绍</h4>
+                    <p id="modal-intro" class="text-gray-700 leading-relaxed"></p>
+                </div>
+                
+                <div class="mt-8 flex flex-wrap gap-3">
+                    <button id="modal-share" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors flex items-center">
+                        <i class="fa fa-share-alt mr-2"></i> 分享
+                    </button>
+                    <button id="modal-collect" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors flex items-center">
+                        <i class="fa fa-heart-o mr-2"></i> 收藏
+                    </button>
+                    <button id="modal-close-btn" class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors ml-auto">
+                        关闭
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 设计成功提示 -->
+    <div id="design-toast" class="fixed bottom-6 right-6 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 flex items-center z-50">
+        <i class="fa fa-check-circle mr-2"></i>
+        <span id="toast-message">操作成功！</span>
+    </div>
+    
+    <script>
+        // 全局变量
+        let currentTemplate = null;
+        let selectedPattern = null;
+        let designHistory = [];
+        let animationId = null;
+        let isDraggingKite = false;
+        let dragOffsetX = 0;
+        let dragOffsetY = 0;
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化筛选功能
+            initFilters();
+            
+            // 初始化藏品详情功能
+            initKiteDetails();
+            
+            // 初始化放飞功能
+            initFlyFunctions();
+            
+            // 初始化加载更多功能
+            initLoadMore();
+            
+            // 初始化移动端菜单
+            initMobileMenu();
+            
+            // 初始化设计功能
+            initDesignFunctions();
+        });
+        
+        // 初始化移动端菜单
+        function initMobileMenu() {
+            document.getElementById('mobile-menu-button').addEventListener('click', function() {
+                const mobileMenu = document.getElementById('mobile-menu');
+                mobileMenu.classList.toggle('hidden');
+            });
+        }
+        
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                    
+                    // 关闭移动端菜单
+                    document.getElementById('mobile-menu').classList.add('hidden');
+                }
+            });
+        });
+        
+        // 导航栏滚动效果
+        window.addEventListener('scroll', function() {
+            const header = document.querySelector('header');
+            if (window.scrollY > 50) {
+                header.classList.add('py-2');
+                header.classList.remove('py-3');
+                header.classList.add('shadow-md');
+            } else {
+                header.classList.add('py-3');
+                header.classList.remove('py-2');
+                header.classList.remove('shadow-md');
+            }
+        });
+        
+        // 初始化筛选功能
+        function initFilters() {
+            // 筛选按钮点击事件
+            document.querySelectorAll('.gallery-filter').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // 更新按钮状态
+                    document.querySelectorAll('.gallery-filter').forEach(b => {
+                        b.classList.remove('gallery-filter-active');
+                        b.classList.add('border-gray-300');
+                        b.classList.remove('border-primary');
+                    });
+                    this.classList.add('gallery-filter-active');
+                    this.classList.remove('border-gray-300');
+                    this.classList.add('border-primary');
+                    
+                    // 筛选藏品
+                    const category = this.getAttribute('data-category');
+                    filterKites(category);
+                });
+            });
+            
+            // 搜索功能
+            document.getElementById('kite-search').addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase().trim();
+                searchKites(searchTerm);
+            });
+        }
+        
+        // 根据分类筛选藏品
+        function filterKites(category) {
+            const cards = document.querySelectorAll('.kite-card');
+            
+            cards.forEach(card => {
+                if (category === 'all' || card.getAttribute('data-category').includes(category)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+        
+        // 搜索藏品
+        function searchKites(term) {
+            if (term === '') {
+                // 如果搜索词为空，显示所有当前筛选下的藏品
+                const activeFilter = document.querySelector('.gallery-filter-active').getAttribute('data-category');
+                filterKites(activeFilter);
+                return;
+            }
+            
+            const cards = document.querySelectorAll('.kite-card');
+            
+            cards.forEach(card => {
+                const info = JSON.parse(card.getAttribute('data-info'));
+                const nameMatch = info.name.toLowerCase().includes(term);
+                const originMatch = info.origin.toLowerCase().includes(term);
+                const categoryMatch = info.category.toLowerCase().includes(term);
+                
+                if (nameMatch || originMatch || categoryMatch) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+        
+        // 初始化藏品详情功能
+        function initKiteDetails() {
+            // 查看详情按钮点击事件
+            document.querySelectorAll('.view-details').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const card = this.closest('.kite-card');
+                    const info = JSON.parse(card.getAttribute('data-info'));
+                    
+                    // 填充模态框内容
+                    document.getElementById('modal-title').textContent = info.name;
+                    document.getElementById('modal-category').textContent = info.category;
+                    document.getElementById('modal-origin').textContent = info.origin;
+                    document.getElementById('modal-year').textContent = info.year;
+                    document.getElementById('modal-material').textContent = info.material;
+                    document.getElementById('modal-intro').textContent = info.intro;
+                    document.getElementById('modal-image').src = info.image;
+                    document.getElementById('modal-image').alt = info.name;
+                    
+                    // 记录当前风筝信息，用于放飞功能
+                    document.getElementById('fly-this-kite').setAttribute('data-kite', info.name);
+                    
+                    // 显示模态框
+                    document.getElementById('kite-modal').classList.remove('hidden');
+                    document.body.style.overflow = 'hidden'; // 防止背景滚动
+                });
+            });
+            
+            // 关闭模态框
+            document.getElementById('close-modal').addEventListener('click', closeModal);
+            document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+            
+            // 点击模态框外部关闭
+            document.getElementById('kite-modal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeModal();
+                }
+            });
+            
+            // 放飞此风筝按钮
+            document.getElementById('fly-this-kite').addEventListener('click', function() {
+                const kiteName = this.getAttribute('data-kite');
+                
+                // 关闭模态框
+                closeModal();
+                
+                // 跳转到放飞区域
+                document.querySelector('#fly').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                
+                // 选择对应的风筝
+                const selector = document.getElementById('fly-kite-selector');
+                for (let i = 0; i < selector.options.length; i++) {
+                    if (selector.options[i].text.includes(kiteName)) {
+                        selector.selectedIndex = i;
+                        break;
+                    }
+                }
+            });
+            
+            // 收藏按钮
+            document.getElementById('modal-collect').addEventListener('click', function() {
+                this.classList.toggle('text-red-500');
+                const icon = this.querySelector('i');
+                if (icon.classList.contains('fa-heart-o')) {
+                    icon.classList.remove('fa-heart-o');
+                    icon.classList.add('fa-heart');
+                    alert('已收藏此藏品');
+                } else {
+                    icon.classList.remove('fa-heart');
+                    icon.classList.add('fa-heart-o');
+                    alert('已取消收藏');
+                }
+            });
+            
+            // 分享按钮
+            document.getElementById('modal-share').addEventListener('click', function() {
+                alert('分享功能已触发，可分享到社交媒体');
+            });
+        }
+        
+        // 关闭模态框
+        function closeModal() {
+            document.getElementById('kite-modal').classList.add('hidden');
+            document.body.style.overflow = ''; // 恢复背景滚动
+        }
+        
+        // 初始化放飞功能
+        function initFlyFunctions() {
+            // 风力控制
+            const windControl = document.getElementById('wind-control');
+            const windValue = document.getElementById('wind-value');
+            
+            windControl.addEventListener('input', function() {
+                const value = this.value;
+                windValue.textContent = `${value} m/s`;
+            });
+            
+            // 开始放飞按钮
+            document.getElementById('start-fly').addEventListener('click', function() {
+                this.disabled = true;
+                document.getElementById('stop-fly').disabled = false;
+                
+                // 隐藏占位符，显示放飞动画
+                document.getElementById('fly-placeholder').style.display = 'none';
+                
+                // 设置默认背景
+                updateFlyScenePreview();
+                startFlyAnimation();
+            });
+            
+            // 停止放飞按钮
+            document.getElementById('stop-fly').addEventListener('click', function() {
+                this.disabled = true;
+                document.getElementById('start-fly').disabled = false;
+                
+                // 停止放飞动画
+                stopFlyAnimation();
+            });
+            
+            // 重置按钮
+            document.getElementById('reset-fly').addEventListener('click', function() {
+                // 重置风筝位置
+                resetFlyAnimation();
+            });
+            
+            // 页面加载时设置默认背景
+            updateFlyScenePreview();
+        }
+        
+        // 更新放飞场景预览 - 使用本地背景图片
+        function updateFlyScenePreview() {
+            const container = document.getElementById('fly-container');
+            
+            // 使用本地背景图片
+            container.style.background ='url("./scenes/sky.jpg")';
+            container.style.backgroundSize = 'cover';
+            container.style.backgroundPosition = 'center';
+            container.style.backgroundRepeat = 'no-repeat';
+            
+            // 如果正在放飞，更新风筝显示
+            if (!document.getElementById('start-fly').disabled) {
+                startFlyAnimation();
+            }
+        }
+        
+        // 开始放飞动画
+        function startFlyAnimation() {
+            // 清除现有风筝
+            const existingKite = document.getElementById('animated-kite');
+            if (existingKite) {
+                existingKite.remove();
+            }
+            
+            // 创建新风筝
+            const kite = document.createElement('div');
+            kite.id = 'animated-kite';
+            kite.style.position = 'absolute';
+            kite.style.cursor = 'grab';
+            kite.style.zIndex = '10';
+            
+            // 根据选择的风筝设置不同的视频
+            const selectedKite = document.getElementById('fly-kite-selector').value;
+            let kiteVideo, kiteSize;
+            
+            switch(selectedKite) {
+                case 'swallow':
+                    kiteVideo = './kites/swallow.mp4';
+                    kiteSize = '250px';
+                    break;
+                case 'goldfish':
+                    kiteVideo = './kites/goldfish.mp4';
+                    kiteSize = '250px';
+                    break;
+                case 'nantong':
+                    kiteVideo = './kites/nantong.mp4';
+                    kiteSize = '250px';
+                    break;
+                case 'led':
+                    kiteVideo = './kites/led.mp4';
+                    kiteSize = '250px';
+                    break;
+            }
+            
+            // 创建视频元素
+            const video = document.createElement('video');
+            video.src = kiteVideo;
+            video.alt = '风筝视频';
+            video.style.width = kiteSize;
+            video.style.height = 'auto';
+            video.muted = true;
+            video.loop = true;
+            video.autoplay = true;
+            video.playsInline = true;
+            
+            kite.appendChild(video);
+            document.getElementById('fly-container').appendChild(kite);
+            
+            // 设置初始位置
+            const container = document.getElementById('fly-container');
+            kite.style.left = '50%';
+            kite.style.top = '50%';
+            kite.style.transform = 'translate(-50%, -50%)';
+            
+            // 开始动画
+            animateKite(kite);
+            
+            // 添加拖拽功能
+            makeKiteDraggable(kite);
+        }
+        
+        // 风筝动画
+        function animateKite(kite) {
+            const windControl = document.getElementById('wind-control');
+            let posX = 0;
+            let posY = 0;
+            let angle = 0;
+            
+            function move() {
+                if (document.getElementById('start-fly').disabled && !isDraggingKite) { // 检查是否正在放飞且没有拖拽
+                    // 获取当前风速
+                    const windSpeed = parseInt(windControl.value);
+                    // 根据风速调整移动速度
+                    const speedFactor = windSpeed / 5;
+                    
+                    // 随机小范围移动，模拟风力影响
+                    posX += (Math.random() - 0.5) * 2 * speedFactor;
+                    posY += (Math.random() - 0.5) * 1 * speedFactor;
+                    
+                    // 边界检测
+                    const container = document.getElementById('fly-container');
+                    const rect = container.getBoundingClientRect();
+                    const kiteRect = kite.getBoundingClientRect();
+                    
+                    // 限制在容器内
+                    const maxX = rect.width - kiteRect.width;
+                    const maxY = rect.height - kiteRect.height;
+                    
+                    if (posX < 0) posX = 0;
+                    if (posX > maxX) posX = maxX;
+                    if (posY < 0) posY = 0;
+                    if (posY > maxY) posY = maxY;
+                    
+                    // 计算角度，模拟摆动 - 风力越大摆动幅度越大
+                    angle = Math.sin(Date.now() / 500) * 10 * speedFactor;
+                    
+                    // 应用位置和角度
+                    kite.style.left = posX + 'px';
+                    kite.style.top = posY + 'px';
+                    kite.style.transform = `rotate(${angle}deg)`;
+                    
+                    animationId = requestAnimationFrame(move);
+                }
+            }
+            
+            // 监听风力变化，实时更新动画
+            windControl.addEventListener('input', function() {
+                // 如果动画正在运行，重新开始以应用新的风力参数
+                if (document.getElementById('start-fly').disabled) {
+                    cancelAnimationFrame(animationId);
+                    move();
+                }
+            });
+            
+            move();
+        }
+        
+        // 使风筝可拖拽
+        function makeKiteDraggable(kite) {
+            kite.addEventListener('mousedown', function(e) {
+                isDraggingKite = true;
+                const rect = kite.getBoundingClientRect();
+                dragOffsetX = e.clientX - rect.left;
+                dragOffsetY = e.clientY - rect.top;
+                kite.style.cursor = 'grabbing';
+                e.preventDefault();
+                
+                // 停止自动动画
+                cancelAnimationFrame(animationId);
+            });
+            
+            document.addEventListener('mousemove', function(e) {
+                if (isDraggingKite) {
+                    const container = document.getElementById('fly-container');
+                    const rect = container.getBoundingClientRect();
+                    
+                    // 计算相对于容器的位置
+                    let x = e.clientX - rect.left - dragOffsetX;
+                    let y = e.clientY - rect.top - dragOffsetY;
+                    
+                    // 限制在容器内
+                    x = Math.max(0, Math.min(x, rect.width - kite.offsetWidth));
+                    y = Math.max(0, Math.min(y, rect.height - kite.offsetHeight));
+                    
+                    // 设置位置
+                    kite.style.left = x + 'px';
+                    kite.style.top = y + 'px';
+                    kite.style.transform = 'rotate(' + (Math.random() * 10 - 5) + 'deg)';
+                }
+            });
+            
+            document.addEventListener('mouseup', function() {
+                if (isDraggingKite) {
+                    isDraggingKite = false;
+                    kite.style.cursor = 'grab';
+                    
+                    // 如果放飞状态还在继续，重新开始动画
+                    if (document.getElementById('start-fly').disabled) {
+                        animateKite(kite);
+                    }
+                }
+            });
+        }
+        
+        // 停止放飞动画
+        function stopFlyAnimation() {
+            const kite = document.getElementById('animated-kite');
+            if (kite) {
+                // 停止动画但保持当前位置
+                cancelAnimationFrame(animationId);
+            }
+        }
+        
+        // 重置放飞动画
+        function resetFlyAnimation() {
+            const kite = document.getElementById('animated-kite');
+            if (kite) {
+                // 重置到中心位置
+                kite.style.left = '50%';
+                kite.style.top = '50%';
+                kite.style.transform = 'translate(-50%, -50%) rotate(0deg)';
+            }
+        }
+        
+        // 初始化加载更多功能
+        function initLoadMore() {
+            document.getElementById('load-more').addEventListener('click', function() {
+                // 显示加载状态
+                this.innerHTML = '<i class="fa fa-spinner fa-spin mr-2"></i> 加载中...';
+                this.disabled = true;
+                
+                // 模拟加载延迟
+                setTimeout(() => {
+                    // 恢复按钮状态
+                    this.innerHTML = '加载更多藏品 <i class="fa fa-refresh ml-2"></i>';
+                    this.disabled = false;
+                    
+                    // 显示提示
+                    alert('已加载全部藏品');
+                }, 1500);
+            });
+        }
+        
+        // 初始化设计功能
+        function initDesignFunctions() {
+            // 模板选择
+            document.querySelectorAll('.template-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const template = this.getAttribute('data-template');
+                    loadKiteTemplate(template);
+                });
+            });
+            
+            // 纹样拖拽功能
+            initPatternDragAndDrop();
+            
+            // 设计操作按钮
+            document.getElementById('clear-design').addEventListener('click', clearDesign);
+            document.getElementById('undo-design').addEventListener('click', undoDesign);
+            document.getElementById('download-design').addEventListener('click', downloadDesign);
+            document.getElementById('print-design').addEventListener('click', printDesign);
+        }
+        
+        // 加载风筝模板
+        function loadKiteTemplate(template) {
+            const container = document.getElementById('kite-template-container');
+            const placeholder = document.getElementById('design-placeholder');
+            
+            // 隐藏占位符
+            placeholder.style.display = 'none';
+            
+            // 清空现有模板
+            container.innerHTML = '';
+            
+            // 根据模板类型加载不同的风筝图片
+            let templateImage = '';
+            switch(template) {
+                case 'swallow':
+                    templateImage = 'https://ts3.tc.mm.bing.net/th/id/OIP-C.0sE7OsB0gMKjpul4QkpF1AHaG3?rs=1&pid=ImgDetMain&o=7&rm=3';
+                    break;
+                case 'centipede':
+                    templateImage = 'https://ts3.tc.mm.bing.net/th/id/OIP-C.mG0cxznGU58J0xJx156rmQAAAA?rs=1&pid=ImgDetMain&o=7&rm=3';
+                    break;
+                case 'goldfish':
+                    templateImage = 'https://tse3-mm.cn.bing.net/th/id/OIP-C.EEocE-56GSMtOJhT5jY1IwHaIR?w=173&h=194&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3';
+                    break;
+                case 'nantong':
+                    templateImage = 'https://ts1.tc.mm.bing.net/th/id/R-C.b6d93f4044886e1739040ddffb741521?rik=2CyJ6qKFZExzXg&riu=http%3a%2f%2f5b0988e595225.cdn.sohucs.com%2fimages%2f20190525%2f2c3a4f24ae924c77adc8785c517d9fb9.jpeg&ehk=jUh1Mu2r8QJFM7htEEJcSVIEkGAY5sHleXSOo502XR0%3d&risl=&pid=ImgRaw&r=0';
+                    break;
+            }
+            
+            // 创建模板图片
+            const img = document.createElement('img');
+            img.src = templateImage;
+            img.alt = '风筝模板';
+            img.className = 'w-full h-auto';
+            container.appendChild(img);
+            
+            currentTemplate = template;
+            showToast('风筝模板加载成功！');
+        }
+        
+        // 初始化纹样拖拽功能
+        function initPatternDragAndDrop() {
+            const patternItems = document.querySelectorAll('.pattern-item');
+            const designCanvas = document.getElementById('design-canvas');
+            
+            patternItems.forEach(item => {
+                item.addEventListener('dragstart', function(e) {
+                    e.dataTransfer.setData('text/plain', this.getAttribute('data-pattern'));
+                    this.classList.add('dragging');
+                });
+                
+                item.addEventListener('dragend', function() {
+                    this.classList.remove('dragging');
+                });
+            });
+            
+            designCanvas.addEventListener('dragover', function(e) {
+                e.preventDefault();
+            });
+            
+            designCanvas.addEventListener('drop', function(e) {
+                e.preventDefault();
+                const patternId = e.dataTransfer.getData('text/plain');
+                addPatternToCanvas(patternId, e.offsetX, e.offsetY);
+            });
+        }
+        
+        // 添加纹样到画布
+        function addPatternToCanvas(patternId, x, y) {
+            if (!currentTemplate) {
+                showToast('请先选择风筝模板！');
+                return;
+            }
+            
+            const patternUrls = {
+                '1': 'https://img.51miz.com/Element/00/83/84/74/19889222_E838474_fd8c2148.png',
+                '2': 'https://preview.qiantucdn.com/auto_machine/20240726/9fcefc97-10e5-45f7-99e1-492f27669da0.png!w1024_new_small_1',
+                '3': 'https://bpic.588ku.com/element_origin_min_pic/23/04/24/5c268e040f9bc2e8a88e476fe807c762.jpg',
+                '4': 'https://pic.nximg.cn/file/20230319/11939509_162902402125_2.jpg',
+                '5': 'https://pic.pngsucai.com/00/77/27/841091390d4fe5cd.webp',
+                '6': 'https://preview.qiantucdn.com/58pic/70/93/25/68a58PICdjXKZVhATE4cs_PIC2018.png!w1024_new_0_1'
+            };
+            
+            const patternDiv = document.createElement('div');
+            patternDiv.className = 'absolute cursor-move pattern-on-canvas';
+            patternDiv.style.left = (x - 40) + 'px';
+            patternDiv.style.top = (y - 40) + 'px';
+            patternDiv.style.width = '80px';
+            patternDiv.style.height = '80px';
+            patternDiv.draggable = true;
+            
+            const patternImg = document.createElement('img');
+            patternImg.src = patternUrls[patternId];
+            patternImg.alt = '纹样';
+            patternImg.className = 'w-full h-full object-contain';
+            patternImg.draggable = false;
+            
+            patternDiv.appendChild(patternImg);
+            document.getElementById('design-canvas').appendChild(patternDiv);
+            
+            // 添加拖拽功能
+            makePatternDraggable(patternDiv);
+            
+            showToast('纹样添加成功！');
+        }
+        
+        // 使纹样可拖拽
+        function makePatternDraggable(pattern) {
+            let isDragging = false;
+            let offsetX, offsetY;
+            
+            pattern.addEventListener('mousedown', function(e) {
+                isDragging = true;
+                selectedPattern = this;
+                updatePatternProperties();
+                const rect = this.getBoundingClientRect();
+                offsetX = e.clientX - rect.left;
+                offsetY = e.clientY - rect.top;
+                this.style.cursor = 'grabbing';
+                e.stopPropagation();
+            });
+            
+            document.addEventListener('mousemove', function(e) {
+                if (isDragging && selectedPattern) {
+                    const container = document.getElementById('design-canvas');
+                    const rect = container.getBoundingClientRect();
+                    
+                    let x = e.clientX - rect.left - offsetX;
+                    let y = e.clientY - rect.top - offsetY;
+                    
+                    // 限制在画布内
+                    x = Math.max(0, Math.min(x, rect.width - selectedPattern.offsetWidth));
+                    y = Math.max(0, Math.min(y, rect.height - selectedPattern.offsetHeight));
+                    
+                    selectedPattern.style.left = x + 'px';
+                    selectedPattern.style.top = y + 'px';
+                }
+            });
+            
+            document.addEventListener('mouseup', function() {
+                isDragging = false;
+                if (selectedPattern) {
+                    selectedPattern.style.cursor = 'grab';
+                }
+            });
+        }
+        
+        // 更新纹样属性面板
+        function updatePatternProperties() {
+            document.getElementById('no-selection').classList.add('hidden');
+            document.getElementById('pattern-properties').classList.remove('hidden');
+            
+            if (selectedPattern) {
+                document.getElementById('pattern-x').value = parseInt(selectedPattern.style.left);
+                document.getElementById('pattern-y').value = parseInt(selectedPattern.style.top);
+                
+                // 绑定属性变化事件
+                document.getElementById('pattern-x').addEventListener('input', function() {
+                    selectedPattern.style.left = this.value + 'px';
+                });
+                
+                document.getElementById('pattern-y').addEventListener('input', function() {
+                    selectedPattern.style.top = this.value + 'px';
+                });
+                
+                document.getElementById('pattern-scale').addEventListener('input', function() {
+                    const scale = this.value / 100;
+                    selectedPattern.style.transform = `scale(${scale})`;
+                    document.getElementById('scale-value').textContent = this.value + '%';
+                });
+                
+                document.getElementById('pattern-rotate').addEventListener('input', function() {
+                    selectedPattern.style.transform = `rotate(${this.value}deg)`;
+                    document.getElementById('rotate-value').textContent = this.value + '°';
+                });
+                
+                document.getElementById('pattern-opacity').addEventListener('input', function() {
+                    selectedPattern.style.opacity = this.value / 100;
+                    document.getElementById('opacity-value').textContent = this.value + '%';
+                });
+                
+                document.getElementById('delete-pattern').addEventListener('click', function() {
+                    if (selectedPattern) {
+                        selectedPattern.remove();
+                        selectedPattern = null;
+                        document.getElementById('no-selection').classList.remove('hidden');
+                        document.getElementById('pattern-properties').classList.add('hidden');
+                        showToast('纹样已删除');
+                    }
+                });
+            }
+        }
+        
+        // 清空设计
+        function clearDesign() {
+            const canvas = document.getElementById('design-canvas');
+            const patterns = canvas.querySelectorAll('.pattern-on-canvas');
+            patterns.forEach(pattern => pattern.remove());
+            
+            const templateContainer = document.getElementById('kite-template-container');
+            templateContainer.innerHTML = '';
+            
+            document.getElementById('design-placeholder').style.display = 'flex';
+            currentTemplate = null;
+            selectedPattern = null;
+            
+            showToast('设计已清空');
+        }
+        
+        // 撤销操作
+        function undoDesign() {
+            // 简化的撤销功能
+            if (selectedPattern) {
+                selectedPattern.remove();
+                selectedPattern = null;
+                document.getElementById('no-selection').classList.remove('hidden');
+                document.getElementById('pattern-properties').classList.add('hidden');
+                showToast('已撤销上一个操作');
+            }
+        }
+        
+        // 下载设计
+        function downloadDesign() {
+            if (!currentTemplate) {
+                showToast('请先设计一个风筝！');
+                return;
+            }
+            
+            html2canvas(document.getElementById('design-canvas')).then(canvas => {
+                const link = document.createElement('a');
+                link.download = '我的风筝设计.png';
+                link.href = canvas.toDataURL();
+                link.click();
+                showToast('设计图下载成功！');
+            });
+        }
+        
+        // 打印设计
+        function printDesign() {
+            if (!currentTemplate) {
+                showToast('请先设计一个风筝！');
+                return;
+            }
+            
+            window.print();
+        }
+        
+        // 显示提示信息
+        function showToast(message) {
+            const toast = document.getElementById('design-toast');
+            const messageElement = document.getElementById('toast-message');
+            
+            messageElement.textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
